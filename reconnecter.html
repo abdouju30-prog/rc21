@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reconnecter">
+<meta name="theme-color" content="#1a0a2e">
+<title>Reconnecter — Retrouve ta place</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231a0a2e'/><text y='.9em' font-size='72' x='12'>💝</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231a0a2e'/><text y='.9em' font-size='72' x='12'>💝</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1a0a2e;--bg2:#231040;--card:#2d1a4a;--card2:#3a2260;
+  --border:rgba(255,255,255,0.08);
+  --rose:#ff6b9d;--rose2:#ff8fb3;--rose-dim:rgba(255,107,157,0.12);
+  --gold:#f5c842;--gold-dim:rgba(245,200,66,0.12);
+  --lavender:#c084fc;--lav-dim:rgba(192,132,252,0.12);
+  --green:#4ade80;--green-dim:rgba(74,222,128,0.1);
+  --text:#fff;--muted:rgba(255,255,255,0.6);--muted2:rgba(255,255,255,0.35);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Lato',sans-serif;display:flex;flex-direction:column;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
+
+/* TOPBAR */
+.topbar{background:rgba(26,10,46,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 20px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);font-style:italic}
+.topbar-title span{color:var(--rose)}
+.progress-pill{background:var(--rose-dim);border:1px solid rgba(255,107,157,0.3);border-radius:20px;padding:5px 12px;font-size:10px;color:var(--rose);letter-spacing:1px}
+
+/* TABBAR */
+.tabbar{display:flex;background:rgba(26,10,46,0.98);border-top:1px solid var(--border);padding-bottom:var(--safe-bottom);flex-shrink:0}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px 8px;cursor:pointer;font-size:10px;color:var(--muted2);transition:color .2s;border:none;background:none;-webkit-tap-highlight-color:transparent}
+.tab.active{color:var(--rose)}
+.tab-icon{font-size:20px;margin-bottom:3px}
+
+/* SCREENS */
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 24px;display:none;animation:fadeIn .25s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* INSTALL BANNER */
+.install-banner{display:none;margin-bottom:14px;background:linear-gradient(135deg,rgba(255,107,157,0.2),rgba(192,132,252,0.1));border:1px solid rgba(255,107,157,0.3);border-radius:16px;padding:14px 16px;align-items:center;gap:12px}
+.install-banner.show{display:flex}
+.install-txt{flex:1;font-size:12.5px;color:var(--muted);line-height:1.5}
+.install-txt strong{color:var(--text);display:block;margin-bottom:2px}
+.install-btn{background:var(--rose);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,rgba(255,107,157,0.08),rgba(192,132,252,0.05));border:1px solid rgba(255,107,157,0.15);border-radius:20px;padding:24px 20px;margin-bottom:16px;text-align:center}
+.hero-icon{font-size:48px;margin-bottom:12px;display:block}
+.hero-title{font-family:'Playfair Display',serif;font-size:28px;color:var(--text);line-height:1.2;margin-bottom:8px}
+.hero-title em{color:var(--rose);font-style:italic}
+.hero-sub{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center;position:relative;overflow:hidden}
+.stat-box::after{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.s1::after{background:var(--rose)}.s2::after{background:var(--lavender)}.s3::after{background:var(--gold)}
+.stat-num{font-family:'Playfair Display',serif;font-size:26px;display:block;line-height:1}
+.s1 .stat-num{color:var(--rose)}.s2 .stat-num{color:var(--lavender)}.s3 .stat-num{color:var(--gold)}
+.stat-lbl{font-size:9px;color:var(--muted2);letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+
+/* CHECKIN CARD */
+.checkin-card{background:linear-gradient(135deg,#2d1040,#3a1850);border:1px solid rgba(255,107,157,0.2);border-radius:16px;padding:20px;margin-bottom:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.checkin-tag{font-size:9px;color:var(--rose);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.checkin-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);line-height:1.3}
+.checkin-sub{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* CHAPTER */
+.chapter-item{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 18px;-webkit-tap-highlight-color:transparent}
+.chapter-item.done{border-color:rgba(74,222,128,0.25)}
+.chapter-num{font-family:'Playfair Display',serif;font-size:26px;color:var(--muted2);min-width:32px}
+.chapter-item.done .chapter-num{color:var(--green)}
+.chapter-info{flex:1}
+.chapter-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;line-height:1.3}
+.chapter-meta{font-size:9px;color:var(--muted2);letter-spacing:1px;text-transform:uppercase}
+
+/* READER */
+.reader-bar{position:sticky;top:57px;z-index:50;background:rgba(26,10,46,0.95);backdrop-filter:blur(12px);padding:12px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.back-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;color:var(--text)}
+.progress-bar{flex:1;height:3px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;background:var(--rose);border-radius:10px;transition:width .4s}
+.reader-num{font-size:10px;color:var(--muted)}
+.chapter-content{padding:24px 20px 40px}
+.ch-tag{display:inline-block;background:var(--rose-dim);border:1px solid rgba(255,107,157,0.2);border-radius:20px;padding:5px 14px;font-size:9px;color:var(--rose);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
+.ch-title{font-family:'Playfair Display',serif;font-size:28px;color:var(--text);line-height:1.2;margin-bottom:20px}
+.ch-body{font-size:15px;color:var(--muted);line-height:1.8}
+.ch-body p{margin-bottom:16px}
+.ch-body strong{color:var(--text);font-weight:700}
+.ch-body em{color:var(--rose);font-style:italic}
+.tip-box{background:var(--card);border-left:3px solid var(--rose);border-radius:0 12px 12px 0;padding:16px 18px;margin:20px 0}
+.tip-label{font-size:9px;color:var(--rose);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.tip-box p{font-size:13px;color:var(--text);margin:0;line-height:1.7}
+
+/* SCRIPT BOX */
+.script-box{background:linear-gradient(135deg,rgba(245,200,66,0.08),rgba(245,200,66,0.03));border:1px solid rgba(245,200,66,0.2);border-radius:14px;padding:18px;margin:16px 0}
+.script-label{font-size:9px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.script-text{font-family:'Playfair Display',serif;font-style:italic;font-size:14px;color:var(--text);line-height:1.8;margin-bottom:12px}
+.copy-btn{width:100%;padding:10px;background:var(--gold-dim);border:1px solid rgba(245,200,66,0.2);border-radius:8px;font-size:11px;color:var(--gold);cursor:pointer;letter-spacing:1px}
+
+/* INTERACTIVE */
+.interactive{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:20px;margin:20px 0}
+.interactive-title{font-size:10px;color:var(--lavender);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.check-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;cursor:pointer;margin-bottom:8px;-webkit-tap-highlight-color:transparent}
+.check-item.done{border-color:rgba(74,222,128,0.3);background:rgba(74,222,128,0.05)}
+.check-box{width:20px;height:20px;border:2px solid var(--border);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:2px}
+.check-item.done .check-box{border-color:var(--green);background:var(--green)}
+.check-text{font-size:13px;color:var(--text);line-height:1.5}
+.check-item.done .check-text{color:var(--muted);text-decoration:line-through}
+.reflect-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;color:var(--text);font-family:'Lato',sans-serif;font-size:14px;resize:none;outline:none;line-height:1.6}
+.reflect-input:focus{border-color:rgba(255,107,157,0.3)}
+.reflect-save{margin-top:10px;width:100%;padding:12px;background:var(--rose-dim);border:1px solid rgba(255,107,157,0.2);border-radius:10px;font-size:11px;color:var(--rose);cursor:pointer;letter-spacing:1px}
+.done-btn{margin-top:28px;width:100%;padding:16px;background:var(--rose);color:#fff;border:none;border-radius:12px;font-family:'Lato',sans-serif;font-size:15px;font-weight:700;cursor:pointer}
+.done-btn.completed{background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);color:var(--green);cursor:default}
+
+/* TRACKER */
+.streak-card{background:linear-gradient(135deg,#2d1040,#3a1850);border:1px solid rgba(255,107,157,0.2);border-radius:16px;padding:24px;text-align:center;margin-bottom:16px}
+.streak-num{font-family:'Playfair Display',serif;font-size:72px;color:var(--rose);line-height:1;display:block}
+.streak-label{font-size:10px;color:var(--muted2);letter-spacing:3px;text-transform:uppercase;margin-top:4px}
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.day-cell{aspect-ratio:1;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted2)}
+.day-cell.today{border-color:var(--rose);color:var(--rose)}
+.day-cell.done{background:rgba(255,107,157,0.15);border-color:rgba(255,107,157,0.3);color:var(--rose)}
+
+/* TOOLS */
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tool-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tool-icon{font-size:28px;margin-bottom:10px}
+.tool-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.tool-desc{font-size:11px;color:var(--muted2);line-height:1.4}
+.tool-modal{display:none;position:fixed;inset:0;z-index:800;background:rgba(26,10,46,0.98);flex-direction:column;padding:48px 24px 40px;overflow-y:auto}
+.tool-modal.show{display:flex}
+.tool-modal-close{position:absolute;top:16px;right:20px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:13px;color:var(--muted);cursor:pointer}
+.tool-modal-title{font-family:'Playfair Display',serif;font-size:28px;color:var(--text);margin-bottom:8px}
+.tool-modal-sub{font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.6}
+
+/* OVERLAYS */
+.overlay{display:none;position:fixed;inset:0;z-index:1500;background:rgba(26,10,46,0.97);flex-direction:column;align-items:center;justify-content:center;padding:32px 24px}
+.overlay.show{display:flex}
+.rx-overlay{display:none;position:fixed;inset:0;z-index:1600;background:rgba(26,10,46,0.98);flex-direction:column;align-items:center;justify-content:flex-start;padding:48px 24px 32px;overflow-y:auto}
+.rx-overlay.show{display:flex}
+.option{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:16px 18px;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin-bottom:10px;-webkit-tap-highlight-color:transparent}
+.option.selected{border-color:var(--rose);background:var(--rose-dim)}
+.option-icon{font-size:24px;flex-shrink:0}
+.option-text{font-size:14px;color:var(--text);font-weight:600}
+.option-sub{font-size:11px;color:var(--muted2);margin-top:2px}
+.rx-card{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.rx-card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.rx-card-label{font-size:10px;color:var(--rose);letter-spacing:2px;text-transform:uppercase}
+.rx-card-body{padding:16px 18px;font-size:14px;color:var(--text);line-height:1.7}
+.rx-action{margin-top:10px;background:var(--rose-dim);border:1px solid rgba(255,107,157,0.2);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--rose);font-weight:600}
+.overlay-btn{margin-top:24px;width:100%;padding:16px;background:var(--rose);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;display:none}
+.overlay-btn.show{display:block}
+.rx-enter{margin-top:28px;width:100%;padding:16px;background:var(--rose);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
+
+/* SPLASH */
+.splash{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s}
+.splash-icon{font-size:64px;margin-bottom:16px;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.splash-title{font-family:'Playfair Display',serif;font-size:42px;color:var(--text);font-style:italic;letter-spacing:2px}
+.splash-title span{color:var(--rose)}
+.splash-sub{font-size:12px;color:var(--muted2);letter-spacing:3px;text-transform:uppercase;margin-top:8px}
+.splash-line{width:0;height:1px;background:linear-gradient(90deg,transparent,var(--rose),transparent);margin-top:28px;animation:grow 1.5s ease forwards}
+@keyframes grow{to{width:200px}}
+
+/* TOAST */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);border-radius:24px;padding:12px 20px;font-size:13px;color:var(--text);opacity:0;transition:opacity .3s;white-space:nowrap;z-index:3000;pointer-events:none}
+.toast.show{opacity:1}
+
+/* IOS GUIDE */
+.ios-guide{display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.88);align-items:flex-end;justify-content:center;padding-bottom:16px}
+.ios-guide.show{display:flex}
+.ios-card{background:var(--card);border:1px solid rgba(255,107,157,0.25);border-radius:24px;padding:28px 24px;width:calc(100% - 32px);max-width:420px;text-align:center}
+.ios-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);margin-bottom:6px}
+.ios-sub{font-size:12px;color:var(--muted2);margin-bottom:24px}
+.ios-steps{display:flex;flex-direction:column;gap:14px;margin-bottom:24px;text-align:left}
+.ios-step{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.04);border-radius:12px;padding:12px 14px}
+.ios-num{width:28px;height:28px;border-radius:50%;background:var(--rose-dim);border:1px solid rgba(255,107,157,0.3);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--rose);flex-shrink:0;font-weight:700}
+.ios-step-text{font-size:14px;color:rgba(255,255,255,.8);line-height:1.4}
+.ios-step-text strong{color:var(--text)}
+.ios-close{width:100%;padding:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:12px;color:rgba(255,255,255,.5);font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash">
+  <div class="splash-icon">💝</div>
+  <div class="splash-title"><em>Re</em><span>connecter</span></div>
+  <div class="splash-sub">Retrouve ta place</div>
+  <div class="splash-line"></div>
+</div>
+
+<div class="overlay" id="checkinOverlay">
+  <div style="font-family:'Playfair Display',serif;font-size:28px;text-align:center;margin-bottom:6px;font-style:italic;color:var(--text)">Comment tu te sens<br>aujourd'hui ?</div>
+  <div style="font-size:13px;color:var(--muted2);text-align:center;margin-bottom:32px">Sois honnête avec toi-même 💝</div>
+  <div id="checkinOpts" style="width:100%"></div>
+  <button class="overlay-btn" id="checkinBtn" onclick="submitCheckin()">Continuer →</button>
+</div>
+
+<div class="rx-overlay" id="rxOverlay">
+  <div style="background:var(--rose-dim);border:1px solid var(--rose);border-radius:20px;padding:6px 16px;font-size:10px;color:var(--rose);letter-spacing:2px;margin-bottom:20px">TON CONSEIL DU JOUR</div>
+  <div style="font-family:'Playfair Display',serif;font-size:32px;text-align:center;letter-spacing:1px;margin-bottom:8px;line-height:1.2;font-style:italic" id="rxTitle"></div>
+  <div style="font-size:14px;color:var(--muted2);text-align:center;margin-bottom:28px" id="rxState"></div>
+  <div id="rxCards" style="width:100%"></div>
+  <button class="rx-enter" onclick="closeRx()">Je suis prête. Allons-y →</button>
+</div>
+
+<div class="ios-guide" id="iosGuide">
+  <div class="ios-card">
+    <div class="ios-title">Installer l'application</div>
+    <div class="ios-sub">SUIS CES 3 ÉTAPES</div>
+    <div class="ios-steps">
+      <div class="ios-step"><div class="ios-num">1</div><div class="ios-step-text" id="s1">Tape les <strong>3 points ⋮</strong> en haut à droite de Chrome</div></div>
+      <div class="ios-step"><div class="ios-num">2</div><div class="ios-step-text" id="s2">Tape sur <strong>"Ajouter à l'écran d'accueil"</strong></div></div>
+      <div class="ios-step"><div class="ios-num">3</div><div class="ios-step-text" id="s3">Tape sur <strong>"Ajouter"</strong> — l'icône apparaît ✅</div></div>
+    </div>
+    <button class="ios-close" onclick="document.getElementById('iosGuide').classList.remove('show')">Compris</button>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-title"><em>Re</em><span>connecter</span></div>
+  <div class="progress-pill" id="topProgress">Jour 1</div>
+</div>
+
+<div class="screens">
+
+  <!-- HOME -->
+  <div class="screen active" id="s-home">
+
+    <div class="install-banner" id="installBanner">
+      <div style="font-size:28px">💝</div>
+      <div class="install-txt">
+        <strong>Installer l'application</strong>
+        Accède à Reconnecter depuis ton écran d'accueil, comme une vraie app.
+      </div>
+      <button class="install-btn" onclick="installApp()">Installer</button>
+    </div>
+
+    <div class="hero">
+      <span class="hero-icon">💝</span>
+      <div class="hero-title">Retrouve ta place dans la vie<br>de <em>tes enfants</em></div>
+      <div class="hero-sub" style="margin-top:10px">Un guide doux mais concret pour renouer le lien, même quand tout semble bloqué.</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-box s1"><span class="stat-num" id="statDays">0</span><div class="stat-lbl">Jours</div></div>
+      <div class="stat-box s2"><span class="stat-num" id="statChapters">0</span><div class="stat-lbl">Chapitres</div></div>
+      <div class="stat-box s3"><span class="stat-num" id="statActions">0</span><div class="stat-lbl">Actions</div></div>
+    </div>
+
+    <div class="checkin-card" onclick="startCheckin()">
+      <div class="checkin-tag">💌 TON MOMENT DU JOUR</div>
+      <div class="checkin-title">Comment tu te sens aujourd'hui ?</div>
+      <div class="checkin-sub">Réponds honnêtement — je t'aide à agir concrètement</div>
+    </div>
+
+    <div style="font-size:9px;color:var(--muted2);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px">LES 21 JOURS</div>
+    <div id="chapterList"></div>
+  </div>
+
+  <!-- READER -->
+  <div class="screen" id="s-reader">
+    <div class="reader-bar">
+      <button class="back-btn" onclick="closeReader()">← Retour</button>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="reader-num" id="readerNum">1/21</div>
+    </div>
+    <div class="chapter-content" id="chapterContent"></div>
+  </div>
+
+  <!-- TRACKER -->
+  <div class="screen" id="s-tracker">
+    <div style="padding:4px 0">
+      <div class="streak-card">
+        <span class="streak-num" id="trackerDays">0</span>
+        <div class="streak-label">Jours de pratique</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+      <div style="margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px">
+        <div style="font-size:10px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px">✍️ MON JOURNAL</div>
+        <textarea class="reflect-input" id="journalMain" rows="3" placeholder="Comment s'est passée ta journée avec tes enfants ?"></textarea>
+        <button class="reflect-save" onclick="saveJournalMain()">Sauvegarder</button>
+      </div>
+      <div id="journalMainEntries" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- TOOLS -->
+  <div class="screen" id="s-tools">
+    <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--text);margin-bottom:4px;font-style:italic">Tes outils</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Pour chaque situation, une réponse concrète.</div>
+    <div class="tools-grid">
+      <div class="tool-card" onclick="openTool('scripts')"><div class="tool-icon">💬</div><div class="tool-name">Scripts WhatsApp</div><div class="tool-desc">Quoi dire exactement pour relancer</div></div>
+      <div class="tool-card" onclick="openTool('erreurs')"><div class="tool-icon">🚫</div><div class="tool-name">5 Erreurs à éviter</div><div class="tool-desc">Ce qui éloigne sans le savoir</div></div>
+      <div class="tool-card" onclick="openTool('silence')"><div class="tool-icon">🤫</div><div class="tool-name">Gérer le silence</div><div class="tool-desc">Quand ils ne répondent plus</div></div>
+      <div class="tool-card" onclick="openTool('pardon')"><div class="tool-icon">🌿</div><div class="tool-name">Demander pardon</div><div class="tool-desc">Sans perdre sa dignité</div></div>
+      <div class="tool-card" onclick="openTool('respirer')"><div class="tool-icon">🧘‍♀️</div><div class="tool-name">Respirer</div><div class="tool-desc">Quand la douleur devient trop forte</div></div>
+      <div class="tool-card" onclick="openTool('lettre')"><div class="tool-icon">✉️</div><div class="tool-name">La Lettre</div><div class="tool-desc">Écrire ce qu'on ne sait pas dire</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="tabbar">
+  <button class="tab active" id="tab-home" onclick="goTab('home')"><span class="tab-icon">🏠</span>Accueil</button>
+  <button class="tab" id="tab-reader" style="display:none" onclick="goTab('reader')"><span class="tab-icon">📖</span>Lecture</button>
+  <button class="tab" id="tab-tracker" onclick="goTab('tracker')"><span class="tab-icon">📅</span>Journal</button>
+  <button class="tab" id="tab-tools" onclick="goTab('tools')"><span class="tab-icon">💌</span>Outils</button>
+</div>
+
+<!-- TOOL MODALS -->
+<div class="tool-modal" id="modal-scripts">
+  <button class="tool-modal-close" onclick="closeTool('scripts')">✕</button>
+  <div class="tool-modal-title">Scripts WhatsApp 💬</div>
+  <div class="tool-modal-sub">Ces messages ont été testés. Ils fonctionnent parce qu'ils ne demandent rien — ils donnent simplement.</div>
+  <div class="script-box">
+    <div class="script-label">💬 Pour briser le silence (après longtemps)</div>
+    <div class="script-text">"Je pensais à toi ce matin. Pas pour te demander quelque chose — juste pour te dire que tu me manques. Je t'aime."</div>
+    <button class="copy-btn" onclick="copyScript(this, 'Je pensais à toi ce matin. Pas pour te demander quelque chose — juste pour te dire que tu me manques. Je t\'aime.')">📋 Copier ce message</button>
+  </div>
+  <div class="script-box">
+    <div class="script-label">💬 Pour une réconciliation douce</div>
+    <div class="script-text">"Je sais que les choses n'ont pas toujours été faciles entre nous. Je ne cherche pas à rouvrir des blessures. Je veux juste que tu saches que je suis là, si tu veux."</div>
+    <button class="copy-btn" onclick="copyScript(this, 'Je sais que les choses n\'ont pas toujours été faciles entre nous. Je ne cherche pas à rouvrir des blessures. Je veux juste que tu saches que je suis là, si tu veux.')">📋 Copier ce message</button>
+  </div>
+  <div class="script-box">
+    <div class="script-label">💬 Pour un anniversaire ou moment spécial</div>
+    <div class="script-text">"Joyeux anniversaire mon amour. Je pense à toi chaque jour. Pas besoin de répondre — je voulais juste que tu le saches."</div>
+    <button class="copy-btn" onclick="copyScript(this, 'Joyeux anniversaire mon amour. Je pense à toi chaque jour. Pas besoin de répondre — je voulais juste que tu le saches.')">📋 Copier ce message</button>
+  </div>
+  <div class="script-box">
+    <div class="script-label">💬 Pour renouer sans pression</div>
+    <div class="script-text">"J'ai vu quelque chose qui m'a fait penser à toi. Je ne t'envoie pas ça pour qu'on parle de nous — juste parce que ça m'a fait sourire de penser à toi."</div>
+    <button class="copy-btn" onclick="copyScript(this, 'J\'ai vu quelque chose qui m\'a fait penser à toi. Je ne t\'envoie pas ça pour qu\'on parle de nous — juste parce que ça m\'a fait sourire de penser à toi.')">📋 Copier ce message</button>
+  </div>
+</div>
+
+<div class="tool-modal" id="modal-erreurs">
+  <button class="tool-modal-close" onclick="closeTool('erreurs')">✕</button>
+  <div class="tool-modal-title">5 Erreurs à éviter 🚫</div>
+  <div class="tool-modal-sub">Ces erreurs sont faites avec amour — mais elles éloignent. Les reconnaître, c'est déjà changer.</div>
+  <div class="interactive">
+    <div class="interactive-title">✅ LIS ET COCHE CE QUE TU RECONNAIS</div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box">✓</div><div class="check-text"><strong>Appeler trop souvent</strong> — Même avec amour, la répétition devient une pression. Un message bien placé vaut mieux que dix appels manqués.</div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box">✓</div><div class="check-text"><strong>Se justifier en boucle</strong> — Expliquer encore et encore rouvre les blessures. Le silence bienveillant guérit plus vite que les mots.</div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box">✓</div><div class="check-text"><strong>Passer par les autres</strong> — Demander au conjoint ou aux frères et sœurs de faire la paix à ta place crée de la méfiance.</div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box">✓</div><div class="check-text"><strong>Faire du chantage émotionnel sans le vouloir</strong> — "Après tout ce que j'ai fait pour toi..." crée de la culpabilité, pas de la connexion.</div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box">✓</div><div class="check-text"><strong>Attendre que ce soit eux qui fassent le premier pas</strong> — La fierté protège, mais elle isole. Parfois, c'est à nous de tendre la main en premier.</div></div>
+  </div>
+</div>
+
+<div class="tool-modal" id="modal-silence">
+  <button class="tool-modal-close" onclick="closeTool('silence')">✕</button>
+  <div class="tool-modal-title">Gérer le silence 🤫</div>
+  <div class="tool-modal-sub">Quand ils ne répondent plus, le silence peut sembler une punition. Ce n'en est pas une. C'est de la douleur non exprimée.</div>
+  <div class="tip-box"><div class="tip-label">💡 Comprendre le silence</div><p>Le silence de ton enfant adulte n'est pas un rejet de toi en tant que personne. C'est souvent la seule façon qu'il a trouvée de se protéger d'une douleur qu'il ne sait pas encore nommer.</p></div>
+  <div class="interactive">
+    <div class="interactive-title">🌿 TON PROTOCOLE FACE AU SILENCE</div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box">✓</div><div class="check-text">Ne pas envoyer plus d'un message par semaine</div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box">✓</div><div class="check-text">Rendre le message court et sans attente de réponse</div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box">✓</div><div class="check-text">Ne pas mentionner le silence ou les conflits passés</div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box">✓</div><div class="check-text">Partager quelque chose de léger — une photo, un souvenir doux</div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box">✓</div><div class="check-text">Prendre soin de toi pendant ce temps — pas pour lui, pour toi</div></div>
+  </div>
+</div>
+
+<div class="tool-modal" id="modal-pardon">
+  <button class="tool-modal-close" onclick="closeTool('pardon')">✕</button>
+  <div class="tool-modal-title">Demander pardon 🌿</div>
+  <div class="tool-modal-sub">Demander pardon n'est pas perdre. C'est avoir le courage de passer avant sa fierté.</div>
+  <div class="tip-box"><div class="tip-label">💡 La règle d'or</div><p>Un vrai pardon contient trois choses : reconnaître ce qui s'est passé, exprimer ta responsabilité sans "mais", et ne rien attendre en retour. S'excuser pour obtenir quelque chose n'est pas s'excuser.</p></div>
+  <div class="script-box">
+    <div class="script-label">✉️ Modèle de demande de pardon</div>
+    <div class="script-text">"Je voulais te dire que je suis désolée pour [situation]. Je comprends que ça t'a fait mal. Tu n'as pas à me répondre maintenant — je voulais juste que tu saches que je le reconnais."</div>
+    <button class="copy-btn" onclick="copyScript(this, 'Je voulais te dire que je suis désolée pour [situation]. Je comprends que ça t\'a fait mal. Tu n\'as pas à me répondre maintenant — je voulais juste que tu saches que je le reconnais.')">📋 Copier ce message</button>
+  </div>
+</div>
+
+<div class="tool-modal" id="modal-respirer">
+  <button class="tool-modal-close" onclick="closeTool('respirer')">✕</button>
+  <div class="tool-modal-title">Respirer 🧘‍♀️</div>
+  <div class="tool-modal-sub">Quand la douleur devient trop forte, ton corps a besoin d'aide avant ton esprit.</div>
+  <div class="interactive">
+    <div class="interactive-title">💨 EXERCICE DE RESPIRATION</div>
+    <div style="text-align:center;padding:10px 0">
+      <div id="breathCircle" style="width:110px;height:110px;border-radius:50%;border:2px solid var(--rose);display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--rose);font-family:'Playfair Display',serif;margin-bottom:16px;transition:transform .4s,border-color .4s;font-style:italic">Prête</div>
+    </div>
+    <button style="display:block;width:100%;padding:13px;background:var(--rose-dim);border:1px solid rgba(255,107,157,0.2);border-radius:10px;font-size:13px;color:var(--rose);cursor:pointer" id="breathBtn" onclick="toggleBreath()">Commencer</button>
+  </div>
+  <div class="tip-box" style="margin-top:16px"><div class="tip-label">💝 Rappelle-toi</div><p>Tu fais de ton mieux. L'amour que tu portes pour tes enfants est réel. Le chemin est parfois long — mais tu es sur le bon chemin.</p></div>
+</div>
+
+<div class="tool-modal" id="modal-lettre">
+  <button class="tool-modal-close" onclick="closeTool('lettre')">✕</button>
+  <div class="tool-modal-title">La Lettre ✉️</div>
+  <div class="tool-modal-sub">Écrire ce qu'on ne sait pas dire à voix haute. Cette lettre, tu n'as pas besoin de l'envoyer.</div>
+  <div class="interactive">
+    <div class="interactive-title">✍️ ÉCRIS LIBREMENT</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px;font-style:italic">"Chère/Cher [prénom de ton enfant]..."</div>
+    <textarea class="reflect-input" id="lettreInput" rows="8" placeholder="Écris tout ce que tu ressens. Sans filtre. Sans te juger. Cette lettre est pour toi."></textarea>
+    <button class="reflect-save" onclick="saveLetter()">Sauvegarder ma lettre</button>
+  </div>
+  <div id="savedLetter" style="margin-top:16px"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CHAPTERS=[
+  {id:1,tag:"COMPRENDRE",title:"Pourquoi le lien s'est distendu",meta:"Jour 1 · 8 min",body:"<p>Si tu lis ces mots, c'est que quelque chose s'est brisé — ou s'est effrité si lentement que tu n'as pas vu où ça a commencé. Ce n'est pas ta faute. Ce n'est pas la leur. C'est la vie qui, parfois, crée des distances là où il n'y avait que de l'amour.</p><p>Les enfants grandissent et construisent leur propre monde. Ce monde, parfois, laisse peu de place pour nous. Non par manque d'amour — mais parce que l'amour, à l'âge adulte, se dit différemment. <strong>Ce que tu vécues comme un rejet est souvent une maladresse de leur part.</strong></p><p>Ce guide ne va pas te promettre des miracles. Il va te donner des outils concrets — des mots, des gestes, des attitudes — pour avancer, pas à pas, vers la reconnexion.</p>",tip:{label:"💝 À retenir",text:"La distance n'est pas une condamnation. C'est un espace dans lequel tu peux choisir de mettre de l'amour, sans attendre qu'il soit réciproqué immédiatement."},type:"checklist",items:["J'accepte que le chemin sera progressif","Je ne cherche pas à changer mon enfant — je choisis de changer mon approche","Je commets aujourd'hui à lire ce guide jusqu'au bout"]},
+  {id:2,tag:"COMPRENDRE",title:"Ce qu'ils ressentent — et n'arrivent pas à dire",meta:"Jour 2 · 7 min",body:"<p>Tes enfants adultes portent quelque chose qu'ils n'ont souvent pas les mots pour exprimer : un mélange de culpabilité, d'amour, de rancune, et d'épuisement émotionnel. <strong>Ils t'aiment.</strong> Et c'est précisément parce qu'ils t'aiment que la relation peut être si douloureuse.</p><p>Quand un enfant adulte prend de la distance, ce n'est presque jamais une décision froide et rationnelle. C'est souvent une façon de se protéger d'une douleur qu'il ne sait pas encore nommer. Il a besoin de temps et d'espace — pas d'abandon.</p><p><em>La différence entre l'espace et l'abandon, c'est toi qui la crées.</em> En restant présente, doucement, sans pression.</p>",tip:{label:"💡 Ce qu'ils ont besoin d'entendre",text:"'Tu n'as pas à m'expliquer. Tu n'as pas à te justifier. Je suis là, c'est tout.' Ces mots, dits ou écrits, ouvrent des portes que la discussion ferme."},type:"reflection",placeholder:"Qu'est-ce que tu penses que ton enfant ressent, mais n'arrive pas à dire ? Écris sans juger."},
+  {id:3,tag:"AGIR",title:"Le premier geste — sans attente",meta:"Jour 3 · 6 min",body:"<p>Le premier geste est le plus difficile. Pas parce qu'il demande beaucoup d'efforts — mais parce qu'il demande de lâcher quelque chose : l'attente d'une réponse.</p><p><strong>Un message sans attente de retour est un cadeau.</strong> C'est dire : 'Je pense à toi, et je n'ai besoin de rien en échange.' C'est rare. Et c'est puissant.</p><p>Ce premier geste ne doit pas rouvrir les blessures, ni demander des explications, ni rappeler ce qui s'est passé. Il doit juste être là — comme une lumière qu'on laisse allumée pour que l'autre sache qu'il peut rentrer quand il est prêt.</p>",tip:{label:"💬 Ton premier message",text:"Court. Chaleureux. Sans question. Sans reproche. Envoie-le aujourd'hui — ou demain matin. Et puis ne regarde pas ton téléphone toutes les cinq minutes."},type:"checklist",items:["J'ai choisi quoi écrire (va dans Outils → Scripts WhatsApp)","J'ai envoyé le message","J'ai posé mon téléphone après l'envoi","Je ne m'attends pas à une réponse immédiate"]},
+  {id:4,tag:"AGIR",title:"10 phrases qui reconnectent",meta:"Jour 4 · 8 min",body:"<p>Les mots que nous utilisons créent des ponts ou des murs. Souvent, nous ne choisissons pas nos mots — nous les laissons venir, chargés d'émotion, de fatigue, de peur. Ce chapitre te donne des phrases qui, au fil du temps, créent de la confiance.</p><p><strong>Ces phrases fonctionnent parce qu'elles ne demandent rien.</strong> Elles ne justifient pas, ne reprochent pas, ne supplient pas. Elles affirment simplement quelque chose de vrai.</p>",tip:{label:"💝 Les 10 phrases",text:"1. 'Je pense à toi.' · 2. 'Tu me manques.' · 3. 'Je suis fière de toi.' · 4. 'Je suis là si tu as besoin.' · 5. 'Prends soin de toi.' · 6. 'Je t'aime, quoi qu'il arrive.' · 7. 'Pas besoin de répondre.' · 8. 'Je te laisse de l'espace.' · 9. 'Je ne t'en veux pas.' · 10. 'Tu as le droit d'avoir ta vie.'"},type:"reflection",placeholder:"Quelle phrase te touche le plus ? Pourquoi est-ce difficile de la dire ?"},
+  {id:5,tag:"COMPRENDRE",title:"Les 5 erreurs que font les mères sans le savoir",meta:"Jour 5 · 7 min",body:"<p>Ces erreurs ne viennent pas de mauvaises intentions — elles viennent d'un trop-plein d'amour qui ne sait pas où aller. Les reconnaître, c'est déjà les corriger à moitié.</p><p><strong>Erreur 1 :</strong> Appeler trop souvent. Même avec amour, la répétition devient une pression.<br><strong>Erreur 2 :</strong> Se justifier en boucle. Rouvrir les blessures ne les cicatrise pas.<br><strong>Erreur 3 :</strong> Passer par les autres. Ça crée de la méfiance, pas de la connexion.<br><strong>Erreur 4 :</strong> Le chantage émotionnel involontaire. 'Après tout ce que j'ai fait...'<br><strong>Erreur 5 :</strong> Attendre que ce soit eux qui fassent le premier pas.</p>",tip:{label:"🌿 La règle des 7 jours",text:"Pendant 7 jours, envoie un seul message doux. Sans question. Sans rappel du passé. Observe ce qui se passe — en toi d'abord."},type:"checklist",items:["Je reconnais au moins une de ces erreurs","J'ai noté celle sur laquelle je vais travailler en premier","Je m'engage à 7 jours sans pression"]},
+  {id:6,tag:"AGIR",title:"Créer des occasions naturelles",meta:"Jour 6 · 6 min",body:"<p>La reconnexion ne se force pas — elle se crée. En semant de petites occasions naturelles, sans en faire un événement. Un anniversaire. Une recette qu'ils aimaient enfant. Une photo d'un souvenir heureux.</p><p><strong>Ces occasions n'ont pas besoin d'être grandes pour être puissantes.</strong> Un message court avec une vieille photo peut débloquer ce que des heures de conversation n'auraient pas réussi à faire.</p>",tip:{label:"💡 L'occasion idéale cette semaine",text:"Cherche un anniversaire, une date qui vous lie, ou simplement une chanson ou un plat qui évoque un bon souvenir. Utilise-le comme prétexte doux pour écrire."},type:"reflection",placeholder:"Quelle occasion naturelle peux-tu créer cette semaine ? Quelle date, quel souvenir, quelle photo ?"},
+  {id:7,tag:"TOI",title:"Prendre soin de toi pendant ce temps",meta:"Jour 7 · 9 min",body:"<p>Voilà quelque chose qu'on ne dit pas assez aux mères : <strong>tu n'es pas que la mère de quelqu'un.</strong> Tu es une femme. Avec ta propre vie, tes propres besoins, ta propre joie à construire.</p><p>Attendre qu'un enfant revienne pour recommencer à vivre, c'est donner à cette attente un pouvoir qu'elle ne devrait pas avoir. Prendre soin de toi n'est pas égoïste. C'est ce qui te permettra d'être là, entière, quand la reconnexion se fera.</p><p><em>Une mère épanouie attire son enfant. Une mère qui souffre en silence, parfois, le repousse — même sans le vouloir.</em></p>",tip:{label:"💝 Ce que tu mérites",text:"Tu mérites de la joie aujourd'hui. Pas quand ton enfant reviendra. Aujourd'hui. Une sortie, un livre, une amie, une balade. Fais une chose pour toi cette semaine."},type:"checklist",items:["J'ai fait une chose agréable pour moi aujourd'hui","J'ai appelé une amie ou quelqu'un qui me fait du bien","J'ai arrêté de vérifier mon téléphone toutes les 5 minutes","Je reconnais que ma valeur ne dépend pas de la réponse de mon enfant"]},
+  {id:8,tag:"AGIR",title:"La lettre qu'on n'envoie pas toujours",meta:"Jour 8 · 8 min",body:"<p>Parfois, les mots qu'on a besoin de dire ne peuvent pas encore être dits à voix haute. Écrire une lettre — même une lettre qu'on n'envoie jamais — libère quelque chose en nous.</p><p>Cette lettre n'est pas pour convaincre, ni pour obtenir une réponse. Elle est pour toi. Pour mettre des mots sur ce que tu portes. Pour te permettre, peut-être, de le lâcher un peu.</p><p><strong>Et si un jour tu choisis de l'envoyer</strong>, ce sera parce que le moment est juste — pas parce que la douleur était trop forte.</p>",tip:{label:"✉️ Conseil d'écriture",text:"Commence par 'Cher/Chère...' et laisse venir. Pas besoin de structure. Juste l'honnêteté. Va dans Outils → La Lettre pour écrire la tienne."},type:"reflection",placeholder:"S'il y a une seule chose que tu voudrais que ton enfant sache sur ce que tu ressens — quelle serait-elle ?"},
+  {id:9,tag:"COMPRENDRE",title:"Quand c'est le conjoint qui complique les choses",meta:"Jour 9 · 7 min",body:"<p>Parfois, la distance n'est pas uniquement due à votre relation mère-enfant. Le conjoint de ton enfant adulte joue parfois un rôle — et c'est une réalité délicate à naviguer.</p><p><strong>La règle d'or :</strong> Ne jamais critiquer le conjoint, même indirectement. Même si tu penses qu'il ou elle est la cause du problème. Parce que ton enfant a choisi cette personne — et critiquer son choix, c'est le blesser lui.</p><p>La seule chose que tu contrôles, c'est ton attitude envers eux. Chaleureux, sans jugement, sans attente. C'est difficile. C'est le bon chemin.</p>",tip:{label:"💡 Stratégie concrète",text:"La prochaine fois que tu as un contact avec le conjoint, fais un geste simple et sincère. Un message de félicitations, un compliment sur quelque chose de concret. Pas pour le séduire — pour qu'il ou elle ne se sente pas visé(e)."},type:"checklist",items:["Je n'ai pas critiqué le conjoint de mon enfant cette semaine","J'ai cherché une qualité sincère chez cette personne","Je comprends que protéger ce couple, c'est protéger mon enfant"]},
+  {id:10,tag:"AGIR",title:"Le plan des 21 jours — comment l'utiliser",meta:"Jour 10 · 6 min",body:"<p>Tu es à la moitié du chemin. Ce n'est pas un hasard si tu lis encore ces mots — ça veut dire que tu tiens bon, même quand c'est difficile.</p><p>Les 11 prochains jours vont aller plus loin : travailler sur toi, sur tes attentes, sur ta façon d'aimer. Parce que la reconnexion avec ton enfant passe d'abord par une reconnexion avec toi-même.</p><p><strong>Continue à envoyer ton message hebdomadaire doux.</strong> Continue à noter dans ton journal. Continue à utiliser les outils quand tu en as besoin. La constance est plus puissante que l'intensité.</p>",tip:{label:"🌿 Ta mission cette semaine",text:"Envoie un message court à ton enfant. Sans nouvelles des conflits. Sans reproches. Juste quelque chose de vrai et de simple. Et puis reprends ta vie."},type:"reflection",placeholder:"Qu'est-ce qui a changé en toi depuis que tu as commencé ce guide ? Même petit, c'est important."},
+  {id:11,tag:"TOI",title:"Lâcher le besoin de contrôler",meta:"Jour 11 · 8 min",body:"<p>L'une des choses les plus douloureuses dans cette situation, c'est de réaliser qu'on ne peut pas contrôler le moment où l'autre reviendra. Ni s'il reviendra. Et pourtant — continuer à aimer sans garantie, c'est peut-être la forme d'amour la plus pure qui soit.</p><p><strong>Lâcher le contrôle ne veut pas dire abandonner.</strong> Ça veut dire faire confiance au temps, à ton enfant, et à l'amour que vous avez partagé — tout en continuant à avancer dans ta propre vie.</p>",tip:{label:"💝 Exercice du jour",text:"Écris sur un papier : 'Je lâche le besoin que [prénom] me réponde aujourd'hui.' Plie le papier. Pose-le quelque part. C'est symbolique — mais ça marche."},type:"checklist",items:["J'ai fait l'exercice du papier","J'ai arrêté de vérifier mon téléphone en espérant une réponse","J'ai fait une chose qui me rend heureuse, indépendamment de la situation"]},
+  {id:12,tag:"AGIR",title:"Inviter sans forcer",meta:"Jour 12 · 6 min",body:"<p>Il y a une différence entre inviter et convoquer. Entre proposer et exiger. <strong>Une invitation laisse la porte ouverte — elle ne la force pas.</strong></p><p>'Si tu veux venir dîner dimanche, tu es la bienvenue. Aucune obligation.' C'est une invitation. 'Ça fait des semaines que tu n'es pas venu, tu pourrais faire un effort.' C'est une convocation chargée de culpabilité.</p><p>L'une ouvre une porte. L'autre la ferme un peu plus.</p>",tip:{label:"💬 L'invitation parfaite",text:"Courte. Sans pression. Avec une porte de sortie facile. 'Je fais un repas dimanche, si tu as envie de passer, ce serait une joie. Mais aucune pression, je comprends que tu aies tes propres plans.'"},type:"reflection",placeholder:"Quelle prochaine invitation douce pourrais-tu lancer ? Quand ? Et comment t'y prendre pour qu'elle soit sans pression ?"},
+  {id:13,tag:"TOI",title:"La culpabilité — ni toute tienne, ni toute la leur",meta:"Jour 13 · 9 min",body:"<p>La culpabilité est peut-être ce que tu portes le plus lourd. La question 'Qu'est-ce que j'ai mal fait ?' tourne en boucle. Et la réponse honnête est souvent : <strong>rien et beaucoup à la fois.</strong></p><p>Nous faisons tous de notre mieux avec ce que nous avons — nos propres blessures, nos propres modèles, nos propres peurs. Tes enfants aussi. La vie d'une famille est une conversation complexe où tout le monde se blesse un peu, sans jamais vraiment le vouloir.</p><p><em>Reconnaître ta part sans t'en accabler, c'est le chemin vers la paix.</em></p>",tip:{label:"🌿 Phrase à te répéter",text:"'J'ai fait de mon mieux avec ce que j'avais. Je peux faire mieux maintenant. Et c'est suffisant.'"},type:"checklist",items:["J'ai arrêté de me reprocher les erreurs du passé aujourd'hui","J'ai reconnu ma part de responsabilité — sans me punir","J'ai écrit quelque chose de gentil sur moi-même dans mon journal"]},
+  {id:14,tag:"AGIR",title:"Les petits gestes qui comptent",meta:"Jour 14 · 6 min",body:"<p>La reconnexion ne se fait pas en un grand geste dramatique. Elle se construit dans la durée, par petites touches, comme une aquarelle qu'on peint lentement.</p><p>Envoyer un article qui correspond à ses intérêts. Envoyer une recette qu'il aimait enfant. Partager une chanson. Souhaiter un bon courage avant une grande journée. <strong>Ces gestes disent : 'Je te connais. Je pense à toi. Tu m'importes.'</strong></p>",tip:{label:"💡 Cette semaine",text:"Fais un seul petit geste — pas pour obtenir une réponse, mais pour semer une graine. La graine mettra peut-être du temps à germer. C'est normal."},type:"reflection",placeholder:"Quel petit geste pourrais-tu faire cette semaine qui lui dirait 'je pense à toi' sans pression ?"},
+  {id:15,tag:"TOI",title:"Se reconstruire soi pour mieux reconnecter",meta:"Jour 15 · 8 min",body:"<p>Voici quelque chose de contre-intuitif : <strong>plus tu vas bien, plus tu as de chances de reconnecter.</strong> Pas parce que ça rend les autres à l'aise — mais parce que quand tu vas bien, tu n'as plus besoin que l'autre revienne pour aller bien. Et ce détachement sain rend la relation possible.</p><p>Une femme qui a reconstruit sa joie, ses amis, ses passions — cette femme est plus facile à approcher. Elle n'exige pas, elle n'implore pas. Elle invite, légèrement, et laisse venir.</p>",tip:{label:"💝 Ton défi",text:"Liste 3 choses que tu aimais faire avant que tout cela commence. Recommence à en faire une cette semaine. Pas pour ton enfant — pour toi."},type:"checklist",items:["J'ai listé 3 choses qui me faisaient plaisir","J'ai recommencé à faire l'une d'elles","J'ai passé du temps avec des personnes qui me font du bien"]},
+  {id:16,tag:"AGIR",title:"Quand ils répondent — comment réagir",meta:"Jour 16 · 7 min",body:"<p>Si ton enfant répond — même d'une façon courte, même d'une façon froide — <strong>c'est un miracle.</strong> Traite-le comme tel. Ne te précipite pas sur l'occasion pour tout déballer. Réponds avec la même légèreté que ton message initial.</p><p>Un 'OK' mérite un 'Ça me fait plaisir d'avoir de tes nouvelles 😊' — pas un paragraphe sur les trois dernières années. La patience n'est pas de l'indifférence. C'est de la sagesse.</p>",tip:{label:"💬 La règle du retour",text:"Réponds dans la même énergie que leur réponse. S'ils sont courts, sois courte. S'ils semblent s'ouvrir un peu, tu peux ouvrir un peu plus. Laisse-les fixer le rythme."},type:"reflection",placeholder:"Si ton enfant te répondait demain avec deux mots, quelle serait ta première réaction ? Et quelle devrait-elle être ?"},
+  {id:17,tag:"TOI",title:"L'amour sans condition — vraiment",meta:"Jour 17 · 8 min",body:"<p>Aimer sans condition, c'est aimer même quand l'autre ne répond pas. Même quand l'autre a tort. Même quand l'autre fait des choix qui nous blessent. <strong>C'est l'amour le plus difficile — et le plus libérateur.</strong></p><p>Cet amour-là ne demande pas. Il ne supplie pas. Il est là, comme une lumière qu'on laisse allumée, sans savoir si quelqu'un rentrera ce soir.</p><p><em>Si tu arrives à aimer ainsi — même partiellement — quelque chose change en toi. Et souvent, quelque chose change aussi en eux.</em></p>",tip:{label:"💝 Méditation du soir",text:"Ce soir, avant de dormir, pense à ton enfant avec douceur. Sans attente. Envoie-lui mentalement de l'amour. C'est moins naïf que ça en a l'air."},type:"checklist",items:["J'ai fait la méditation du soir","Je comprends la différence entre aimer et contrôler","Je peux aimer mon enfant même sans recevoir de réponse aujourd'hui"]},
+  {id:18,tag:"AGIR",title:"Impliquer les frères et sœurs avec sagesse",meta:"Jour 18 · 6 min",body:"<p>Les frères et sœurs peuvent être des alliés — ou aggraver la situation. La règle : ne jamais les mettre dans une position de messagers ou d'arbitres. <strong>Ce n'est pas leur rôle, et ça leur fait du mal aussi.</strong></p><p>Si tu souhaites que l'un d'eux mentionne simplement que tu penses à ton enfant, fais-le de façon légère et sans les charger. 'Si tu le vois, dis-lui que je pense à lui — mais pas besoin d'en faire plus.'</p>",tip:{label:"💡 Ce qui aide vraiment",text:"Organiser un repas de famille avec une atmosphère légère, sans enjeux, sans règlement de comptes. Un moment où tout le monde peut être là sans avoir à discuter de la situation."},type:"reflection",placeholder:"Est-ce qu'un frère ou une sœur pourrait t'aider, et comment ? Ou est-ce mieux de garder ça entre toi et ton enfant pour l'instant ?"},
+  {id:19,tag:"TOI",title:"Accepter que ça prenne le temps que ça prend",meta:"Jour 19 · 7 min",body:"<p>Il n'y a pas de délai fixe pour la reconnexion. Certaines relations se réparent en quelques semaines. D'autres en plusieurs années. Certaines se transforment plutôt qu'elles ne reviennent à leur état d'avant — et ce n'est pas un échec.</p><p><strong>Ce que tu construis ici, c'est une nouvelle relation.</strong> Pas la récupération de l'ancienne. Et cette nouvelle relation peut être plus belle, plus honnête, plus adulte que ce qu'il y avait avant.</p>",tip:{label:"🌿 Pour avancer",text:"Arrête de mesurer le succès à 'est-ce qu'il m'a appelé cette semaine'. Mesure-le à 'est-ce que j'ai été la version de moi-même dont je suis fière cette semaine ?'"},type:"reflection",placeholder:"Qu'est-ce qui a changé en toi depuis le début de ce guide ? Qu'est-ce qui est encore difficile ?"},
+  {id:20,tag:"AGIR",title:"Le plan de maintien — après les 21 jours",meta:"Jour 20 · 6 min",body:"<p>Ces 21 jours t'ont donné des outils. Mais la reconnexion ne s'arrête pas le jour 21 — elle continue, doucement, dans ta façon d'être.</p><p><strong>Le plan simple :</strong> Un message doux par semaine, sans attente. Une occasion naturelle par mois. Une chose pour toi chaque semaine. Et les outils de cette app, toujours là quand tu en as besoin.</p><p>Tu n'as pas à être parfaite. Tu as juste à continuer — à ton rythme, avec ta douceur.</p>",tip:{label:"💌 Ton engagement",text:"Écris ci-dessous l'engagement que tu prends envers toi-même pour les prochains mois. Pas envers ton enfant — envers toi."},type:"reflection",placeholder:"Mon engagement pour les prochains mois : ..."},
+  {id:21,tag:"FINAL",title:"Tu es une mère courageuse",meta:"Jour 21 · 5 min",body:"<p>Tu as terminé. Et le fait que tu sois là, à lire ces mots, dit déjà tout ce qu'il y a à dire sur qui tu es.</p><p><strong>Tu es une mère qui a eu le courage de chercher comment faire mieux.</strong> Pas pour se donner bonne conscience — mais parce que tu aimes ton enfant, profondément, même quand c'est difficile.</p><p>Ce guide ne peut pas garantir que ton enfant reviendra, ni quand. Mais il peut garantir ceci : <em>tu seras prête. Tu seras entière. Et ton amour sera là — comme une lumière qu'on laisse allumée.</em></p><p>Continue à prendre soin de toi. Continue à semer ces petites graines de reconnexion. Et sois fière de ce que tu as accompli ici.</p>",tip:{label:"💝 Dernier mot",text:"L'amour que tu portes pour tes enfants est l'une des choses les plus belles qui existent. Il mérite d'être porté avec douceur — pour eux, et pour toi."},type:"checklist",items:["J'ai terminé les 21 jours","Je continue mon message hebdomadaire doux","Je prends soin de moi chaque semaine","Je garde cette app pour y revenir quand j'en ai besoin"]}
+];
+
+const PROTOCOLS={
+  distance:{title:"Tu te sens loin d'eux",state:"C'est normal. Voici ce que tu peux faire aujourd'hui.",cards:[{icon:"💬",label:"ÉTAPE 1 — UN MESSAGE DOUX",body:"Va dans Outils → Scripts WhatsApp. Choisis un message. Envoie-le sans attendre de réponse.",action:"Un seul geste. Pas besoin de plus aujourd'hui."},{icon:"📖",label:"ÉTAPE 2 — LIS UN CHAPITRE",body:"Continue ta lecture. Chaque chapitre t'apporte quelque chose de concret.",action:"La constance est plus puissante que l'intensité."},{icon:"🧘‍♀️",label:"ÉTAPE 3 — PRENDS SOIN DE TOI",body:"Fais une chose agréable pour toi aujourd'hui. Pas pour ton enfant — pour toi.",action:"Une mère qui va bien est plus facile à approcher."}]},
+  blessure:{title:"Tu es blessée",state:"Ta douleur est légitime. Et tu mérites d'en prendre soin.",cards:[{icon:"✉️",label:"ÉTAPE 1 — ÉCRIS LA LETTRE",body:"Va dans Outils → La Lettre. Écris ce que tu ressens, sans filtre. Tu n'as pas à l'envoyer.",action:"L'écriture libère ce que les mots à voix haute ne peuvent pas dire."},{icon:"🧘‍♀️",label:"ÉTAPE 2 — RESPIRE",body:"Va dans Outils → Respirer. Fais l'exercice maintenant.",action:"Ton corps a besoin d'aide avant ton esprit."},{icon:"💝",label:"ÉTAPE 3 — RAPPELLE-TOI",body:"Tu fais de ton mieux. L'amour que tu portes est réel. Le chemin est long — mais tu es sur le bon.",action:"Tu mérites d'être traitée avec douceur — par les autres et par toi-même."}]},
+  espoir:{title:"Tu ressens de l'espoir",state:"C'est précieux. Utilise cette énergie maintenant.",cards:[{icon:"💬",label:"ÉTAPE 1 — AGIS",body:"C'est le bon moment pour envoyer ce message doux que tu repoussais.",action:"L'espoir sans action est un vœu. L'espoir avec action est un chemin."},{icon:"📖",label:"ÉTAPE 2 — AVANCE DANS TA LECTURE",body:"Continue les chapitres. Lis en profitant de cette clarté.",action:"Les bonnes journées sont faites pour construire — pas juste pour se sentir bien."},{icon:"🌿",label:"ÉTAPE 3 — NOTE CE QUI CHANGE",body:"Écris dans ton journal ce que tu ressens. Ce que tu vois évoluer.",action:"Les petites victoires méritent d'être reconnues."}]},
+  bien:{title:"Tu vas bien aujourd'hui",state:"Parfait. C'est le meilleur moment pour agir.",cards:[{icon:"💬",label:"ÉTAPE 1 — LE MESSAGE DE LA SEMAINE",body:"As-tu envoyé ton message doux cette semaine ? Si non, c'est le moment.",action:"La constance crée la confiance."},{icon:"🌿",label:"ÉTAPE 2 — RENFORCE TA STRUCTURE",body:"Fais une chose pour toi — une sortie, un appel à une amie, une activité que tu aimes.",action:"Une femme épanouie attire la reconnexion."},{icon:"📅",label:"ÉTAPE 3 — MARQUE TON PROGRÈS",body:"Va dans Journal et note ta journée. C'est important de voir le chemin parcouru.",action:"Tu avances — même quand ça ne se voit pas encore."}]}
+};
+
+let state={days:0,chapters:0,actions:0,completed:[],day:1,journals:[],letter:''};
+function loadState(){try{const s=localStorage.getItem('rc_state');if(s)state={...state,...JSON.parse(s)};}catch(e){}}
+function saveState(){try{localStorage.setItem('rc_state',JSON.stringify(state));}catch(e){}}
+
+function goTab(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('s-'+name).classList.add('active');
+  const tab=document.getElementById('tab-'+name);if(tab)tab.classList.add('active');
+  if(name==='tracker')renderTracker();
+}
+
+function renderChapters(){
+  document.getElementById('chapterList').innerHTML=CHAPTERS.map(ch=>{
+    const done=state.completed.includes(ch.id);
+    return`<div class="chapter-item${done?' done':''}" onclick="openChapter(${ch.id})"><div class="chapter-num">${ch.id}</div><div class="chapter-info"><div class="chapter-title">${ch.title}</div><div class="chapter-meta">${ch.tag} · ${ch.meta}</div></div><div style="font-size:16px;color:var(--muted2)">${done?'✅':'→'}</div></div>`;
+  }).join('');
+}
+
+function openChapter(id){
+  const ch=CHAPTERS.find(c=>c.id===id);if(!ch)return;
+  document.getElementById('progressFill').style.width=`${(id/21)*100}%`;
+  document.getElementById('readerNum').textContent=`${id}/21`;
+  const done=state.completed.includes(id);
+  let interactive='';
+  if(ch.type==='checklist'){
+    interactive=`<div class="interactive"><div class="interactive-title">✅ TES ACTIONS DU JOUR</div>${ch.items.map(item=>`<div class="check-item" onclick="this.classList.toggle('done');countAction()"><div class="check-box">✓</div><div class="check-text">${item}</div></div>`).join('')}</div>`;
+  }else if(ch.type==='reflection'){
+    interactive=`<div class="interactive"><div class="interactive-title">✍️ TON ESPACE D'ÉCRITURE</div><textarea class="reflect-input" rows="4" placeholder="${ch.placeholder}"></textarea><button class="reflect-save" onclick="showToast('Sauvegardé 💝')">Sauvegarder</button></div>`;
+  }
+  document.getElementById('chapterContent').innerHTML=`<div class="ch-tag">${ch.tag}</div><div class="ch-title">${ch.title}</div><div class="ch-body">${ch.body}</div><div class="tip-box"><div class="tip-label">${ch.tip.label}</div><p>${ch.tip.text}</p></div>${interactive}<button class="done-btn${done?' completed':''}" id="doneBtn" onclick="markDone(${id})" ${done?'disabled':''}>${done?'✅ Journée complétée':'Marquer comme fait →'}</button>`;
+  document.getElementById('tab-reader').style.display='';
+  goTab('reader');
+}
+
+function closeReader(){goTab('home');document.getElementById('tab-reader').style.display='none';renderChapters();}
+
+function markDone(id){
+  if(!state.completed.includes(id)){state.completed.push(id);state.chapters=state.completed.length;state.days=state.completed.length;saveState();updateStats();}
+  const b=document.getElementById('doneBtn');b.textContent='✅ Journée complétée';b.classList.add('completed');b.disabled=true;
+  showToast('💝 Bravo ! Continue comme ça.');
+}
+
+function countAction(){state.actions++;saveState();updateStats();}
+
+let checkinAnswer=null;
+const OPTS=[{icon:"😔",text:"Je me sens loin d'eux",sub:"La distance est douloureuse aujourd'hui",val:"distance"},{icon:"💔",text:"Je suis blessée",sub:"Quelque chose fait mal",val:"blessure"},{icon:"🌱",text:"Je ressens de l'espoir",sub:"Quelque chose s'est amélioré",val:"espoir"},{icon:"☀️",text:"Je vais bien aujourd'hui",sub:"Je suis dans un bon état d'esprit",val:"bien"}];
+
+function startCheckin(){
+  checkinAnswer=null;
+  document.getElementById('checkinOpts').innerHTML=OPTS.map(o=>`<div class="option" onclick="selectOpt('${o.val}',this)"><div class="option-icon">${o.icon}</div><div><div class="option-text">${o.text}</div><div class="option-sub">${o.sub}</div></div></div>`).join('');
+  document.getElementById('checkinBtn').classList.remove('show');
+  document.getElementById('checkinOverlay').classList.add('show');
+}
+
+function selectOpt(val,el){document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');checkinAnswer=val;document.getElementById('checkinBtn').classList.add('show');}
+
+function submitCheckin(){
+  if(!checkinAnswer)return;
+  document.getElementById('checkinOverlay').classList.remove('show');
+  const rx=PROTOCOLS[checkinAnswer];
+  document.getElementById('rxTitle').textContent=rx.title;
+  document.getElementById('rxState').textContent=rx.state;
+  document.getElementById('rxCards').innerHTML=rx.cards.map(c=>`<div class="rx-card"><div class="rx-card-header"><div style="font-size:20px">${c.icon}</div><div class="rx-card-label">${c.label}</div></div><div class="rx-card-body">${c.body}<div class="rx-action">→ ${c.action}</div></div></div>`).join('');
+  document.getElementById('rxOverlay').classList.add('show');
+}
+
+function closeRx(){document.getElementById('rxOverlay').classList.remove('show');}
+
+function updateStats(){
+  document.getElementById('statDays').textContent=state.days;
+  document.getElementById('statChapters').textContent=state.chapters;
+  document.getElementById('statActions').textContent=state.actions;
+  document.getElementById('trackerDays').textContent=state.days;
+  document.getElementById('topProgress').textContent='Jour '+Math.max(1,state.days);
+}
+
+function renderTracker(){
+  document.getElementById('trackerDays').textContent=state.days;
+  let h='';for(let i=1;i<=21;i++)h+=`<div class="day-cell${state.completed.includes(i)?' done':i===state.day?' today':''}">${i}</div>`;
+  document.getElementById('daysGrid').innerHTML=h;
+  document.getElementById('journalMainEntries').innerHTML=(state.journals||[]).slice(0,3).map(e=>`<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px"><div style="font-size:10px;color:var(--muted2);margin-bottom:6px">${e.date}</div><div style="font-size:13px;color:var(--muted)">${e.text}</div></div>`).join('');
+}
+
+function saveJournalMain(){
+  const v=document.getElementById('journalMain').value.trim();if(!v)return;
+  state.journals=state.journals||[];state.journals.unshift({text:v,date:new Date().toLocaleDateString('fr-FR')});saveState();
+  document.getElementById('journalMain').value='';renderTracker();showToast('Journal sauvegardé 💝');
+}
+
+function openTool(n){document.getElementById('modal-'+n).classList.add('show');}
+function closeTool(n){document.getElementById('modal-'+n).classList.remove('show');}
+
+function copyScript(btn,text){
+  navigator.clipboard.writeText(text).then(()=>{btn.textContent='✅ Copié !';setTimeout(()=>btn.textContent='📋 Copier ce message',2000);}).catch(()=>{btn.textContent='✅ Copié !';setTimeout(()=>btn.textContent='📋 Copier ce message',2000);});
+  showToast('Message copié — colle-le dans WhatsApp 💝');
+}
+
+function saveLetter(){
+  const v=document.getElementById('lettreInput').value.trim();if(!v)return;
+  state.letter=v;saveState();
+  document.getElementById('savedLetter').innerHTML=`<div style="background:var(--card);border:1px solid rgba(255,107,157,0.2);border-radius:12px;padding:16px"><div style="font-size:10px;color:var(--rose);letter-spacing:2px;margin-bottom:8px">TA LETTRE — SAUVEGARDÉE</div><div style="font-family:'Playfair Display',serif;font-style:italic;font-size:13px;color:var(--muted);line-height:1.7">${v}</div></div>`;
+  showToast('Ta lettre est sauvegardée 💝');
+}
+
+let bI=null,bP=0;
+const BD=[{label:'Inspire',dur:4000,style:'transform:scale(1.35);border-color:var(--lavender);color:var(--lavender)'},{label:'Retiens',dur:7000,style:'transform:scale(1.35);border-color:var(--gold);color:var(--gold)'},{label:'Expire',dur:8000,style:''}];
+function toggleBreath(){
+  if(bI){clearTimeout(bI);bI=null;const c=document.getElementById('breathCircle');if(c){c.textContent='Prête';c.style='';}document.getElementById('breathBtn').textContent='Commencer';return;}
+  document.getElementById('breathBtn').textContent='Arrêter';runBreath();
+}
+function runBreath(){const p=BD[bP%3];const c=document.getElementById('breathCircle');if(!c)return;c.textContent=p.label;c.style=p.style;bI=setTimeout(()=>{bP++;runBreath();},p.dur);}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+// PWA INSTALL
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById("installBanner").classList.add("show");
+});
+function installApp(){
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt=null; }
+  else {
+    const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    if(isIOS){document.getElementById('s1').innerHTML='Appuie sur le bouton <strong>Partager ⎙</strong> en bas de Safari';document.getElementById('s2').innerHTML='Appuie sur <strong>"Sur l\'écran d\'accueil"</strong>';document.getElementById('s3').innerHTML='Appuie sur <strong>"Ajouter"</strong> ✅';}
+    document.getElementById('iosGuide').classList.add('show');
+  }
+  document.getElementById("installBanner").classList.remove("show");
+}
+window.addEventListener("appinstalled",()=>{document.getElementById("installBanner").classList.remove("show");showToast("Application installée 💝");});
+
+if('serviceWorker' in navigator){
+  const swCode=`const CACHE='rc-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/'])));});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/'))));});`;
+  const blob=new Blob([swCode],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+const manifest={name:"Reconnecter",short_name:"Reconnecter",description:"21 jours pour retrouver ta place dans la vie de tes enfants",start_url:".",display:"standalone",background_color:"#1a0a2e",theme_color:"#1a0a2e",icons:[{src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231a0a2e'/><text y='.9em' font-size='72' x='12'>💝</text></svg>",sizes:"192x192",type:"image/svg+xml"}]};
+const mblob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(mblob);document.head.appendChild(ml);
+
+window.addEventListener('load',()=>{
+  loadState();updateStats();renderChapters();
+  setTimeout(()=>{const s=document.getElementById('splash');s.style.opacity='0';setTimeout(()=>s.style.display='none',800);},2200);
+});
+</script>
+</body>
+</html>
